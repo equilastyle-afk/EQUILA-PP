@@ -1,0 +1,385 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>My QR | Equila Pay</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link rel="icon" type="image/png" href="assets/eua-logo.png">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <aside class="dashboard-sidebar">
+
+        <a href="index.html" class="dashboard-brand">
+            <div class="brand-icon">E</div>
+
+            <div>
+                <h2>Equila Pay</h2>
+                <span>Smart Digital Payments</span>
+            </div>
+        </a>
+
+        <nav class="dashboard-menu">
+
+            <a href="dashboard.html">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a href="payments.html">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                Payments
+            </a>
+
+            <a href="dashboard.html">
+                <i class="fa-solid fa-wallet"></i>
+                Wallet
+            </a>
+
+            <a href="qr.html" class="active">
+                <i class="fa-solid fa-qrcode"></i>
+                Scan & Pay
+            </a>
+
+            <a href="dashboard.html">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Transactions
+            </a>
+
+            <a href="my-profile.html">
+                <i class="fa-solid fa-user"></i>
+                Profile
+            </a>
+
+        </nav>
+
+        <button class="logout-btn" id="qrLogoutBtn">
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </button>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+            <div>
+                <span>Receive Payments</span>
+                <h1>My Equila Pay QR</h1>
+            </div>
+
+            <a href="dashboard.html" class="profile-back-btn">
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+
+        </header>
+
+        <section class="qr-page-layout">
+
+            <div class="dashboard-panel qr-main-card">
+
+                <div class="qr-logo">E</div>
+
+                <h2 id="qrUserName">Equila User</h2>
+
+                <p id="qrUserEmail">Loading account...</p>
+
+                <div id="userQrCode" class="user-qr-code"></div>
+
+                <div id="qrcode" class="user-qr-code"></div>
+
+                <div class="qr-id-box">
+                    <span>Equila Pay ID</span>
+                    <strong id="equilaPayId">Loading...</strong>
+                </div>
+
+                <p class="qr-help-text">
+                    Scan this QR code to identify this Equila Pay account.
+                </p>
+
+                <button id="downloadQrButton" class="auth-submit-btn">
+                    Download QR
+                    <i class="fa-solid fa-download"></i>
+                </button>
+
+                <a
+                    href="scan-pay.html"
+                    class="scan-secondary-btn qr-scan-link"
+                >
+                    Scan Another QR
+                    <i class="fa-solid fa-camera"></i>
+                </a>
+
+            </div>
+
+            <div class="dashboard-panel qr-info-card">
+
+                <div class="panel-title-row">
+                    <div>
+                        <span>QR Payments</span>
+                        <h3>How it works</h3>
+                    </div>
+                </div>
+
+                <div class="qr-steps">
+
+                    <div class="qr-step">
+                        <div>1</div>
+                        <section>
+                            <strong>Show your QR</strong>
+                            <p>Open this page and show the QR code to the sender.</p>
+                        </section>
+                    </div>
+
+                    <div class="qr-step">
+                        <div>2</div>
+                        <section>
+                            <strong>Sender scans QR</strong>
+                            <p>The sender scans your Equila Pay QR code.</p>
+                        </section>
+                    </div>
+
+                    <div class="qr-step">
+                        <div>3</div>
+                        <section>
+                            <strong>Receive payment</strong>
+                            <p>The payment will be added to your wallet.</p>
+                        </section>
+                    </div>
+
+                </div>
+
+                <div id="qrMessage" class="auth-message"></div>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
+
+<script type="module">
+
+    import { auth, db } from "./firebase-config.js";
+
+    import {
+        onAuthStateChanged,
+        signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+    import {
+        doc,
+        getDoc
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const qrUserName =
+        document.getElementById("qrUserName");
+
+    const qrUserEmail =
+        document.getElementById("qrUserEmail");
+
+    const equilaPayId =
+        document.getElementById("equilaPayId");
+
+    const userQrCode =
+        document.getElementById("userQrCode");
+
+    const qrcodeContainer =
+        document.getElementById("qrcode");
+
+    const downloadQrButton =
+        document.getElementById("downloadQrButton");
+
+    const qrLogoutBtn =
+        document.getElementById("qrLogoutBtn");
+
+    const qrMessage =
+        document.getElementById("qrMessage");
+
+    let qrGenerated = false;
+
+    if (qrcodeContainer) {
+        new QRCode(qrcodeContainer, {
+            text: "EQUILA:123456",
+            width: 220,
+            height: 220
+        });
+    }
+
+    function createEquilaPayId(user) {
+        const emailName =
+            user.email
+                ? user.email.split("@")[0]
+                : user.uid.slice(0, 8);
+
+        return emailName.toLowerCase() + "@equilapay";
+    }
+
+    async function loadQrProfile(user) {
+
+        const userReference =
+            doc(db, "users", user.uid);
+
+        const userSnapshot =
+            await getDoc(userReference);
+
+        if (!userSnapshot.exists()) {
+            throw new Error("User profile not found.");
+        }
+
+        const userData =
+            userSnapshot.data();
+
+        const fullName =
+            userData.fullName ||
+            user.displayName ||
+            "Equila User";
+
+        const email =
+            userData.email ||
+            user.email ||
+            "";
+
+        const payId =
+            createEquilaPayId(user);
+
+        qrUserName.textContent =
+            fullName;
+
+        qrUserEmail.textContent =
+            email;
+
+        equilaPayId.textContent =
+            payId;
+
+        const qrPaymentData = JSON.stringify({
+            app: "Equila Pay",
+            type: "user-payment",
+            uid: user.uid,
+            name: fullName,
+            payId: payId
+        });
+
+        userQrCode.innerHTML = "";
+
+        new QRCode(userQrCode, {
+            text: qrPaymentData,
+            width: 230,
+            height: 230,
+            correctLevel: QRCode.CorrectLevel.H
+        });
+
+        qrGenerated = true;
+    }
+
+    downloadQrButton.addEventListener(
+        "click",
+        function () {
+
+            if (!qrGenerated) {
+                qrMessage.className =
+                    "auth-message error";
+
+                qrMessage.textContent =
+                    "QR code is not ready.";
+
+                return;
+            }
+
+            const qrImage =
+                userQrCode.querySelector("img");
+
+            const qrCanvas =
+                userQrCode.querySelector("canvas");
+
+            const imageUrl =
+                qrImage?.src ||
+                qrCanvas?.toDataURL("image/png");
+
+            if (!imageUrl) {
+                qrMessage.className =
+                    "auth-message error";
+
+                qrMessage.textContent =
+                    "QR code could not be downloaded.";
+
+                return;
+            }
+
+            const downloadLink =
+                document.createElement("a");
+
+            downloadLink.href =
+                imageUrl;
+
+            downloadLink.download =
+                "equila-pay-qr.png";
+
+            downloadLink.click();
+
+            qrMessage.className =
+                "auth-message success";
+
+            qrMessage.textContent =
+                "QR code downloaded successfully.";
+        }
+    );
+
+    qrLogoutBtn.addEventListener(
+        "click",
+        async function () {
+
+            await signOut(auth);
+
+            window.location.href =
+                "login.html";
+        }
+    );
+
+    onAuthStateChanged(
+        auth,
+        async function (user) {
+
+            if (!user) {
+                window.location.href =
+                    "login.html";
+
+                return;
+            }
+
+            try {
+                await loadQrProfile(user);
+
+            } catch (error) {
+                console.error(error);
+
+                qrMessage.className =
+                    "auth-message error";
+
+                qrMessage.textContent =
+                    "QR profile could not be loaded.";
+            }
+        }
+    );
+
+</script>
+
+  <script src="v20-brand.js"></script>
+</body>
+</html>

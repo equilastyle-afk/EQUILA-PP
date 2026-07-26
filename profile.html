@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
+    <title>Profile | Equila Pay</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <link rel="stylesheet"
+    href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+  <link rel="icon" type="image/png" href="assets/eua-logo.png">
+</head>
+
+<body class="profile-page">
+    <h1>PROFILE PAGE WORKING</h1>
+
+    <div class="dashboard-layout">
+
+        <aside class="dashboard-sidebar">
+
+            <a href="index.html" class="dashboard-brand">
+                <div class="brand-icon">E</div>
+
+                <div>
+                    <h2>Equila Pay</h2>
+                    <span>Smart Digital Payments</span>
+                </div>
+            </a>
+
+            <nav class="dashboard-menu">
+
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+
+                <a href="payments.html">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    Payments
+                </a>
+
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-wallet"></i>
+                    Wallet
+                </a>
+
+                <a href="#">
+                    <i class="fa-solid fa-qrcode"></i>
+                    Scan & Pay
+                </a>
+
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Transactions
+                </a>
+
+                <a href="profile.html" class="active">
+                    <i class="fa-solid fa-user"></i>
+                    Profile
+                </a>
+
+            </nav>
+
+            <button class="logout-btn" id="profileLogoutBtn">
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </aside>
+
+        <main class="dashboard-main">
+
+            <header class="dashboard-header">
+
+                <div>
+                    <span>Account Settings</span>
+                    <h1>My Profile</h1>
+                </div>
+
+                <a href="dashboard.html" class="profile-back-btn">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+
+            </header>
+
+            <section class="profile-layout">
+
+                <div class="dashboard-panel profile-summary-card">
+
+                    <div class="profile-large-avatar" id="profileAvatar">
+                        EP
+                    </div>
+
+                    <h2 id="profileDisplayName">
+                        Equila User
+                    </h2>
+
+                    <p id="profileDisplayEmail">
+                        Loading...
+                    </p>
+
+                    <div class="verification-badge">
+                        <i class="fa-solid fa-circle-check"></i>
+                        Firebase Account
+                    </div>
+
+                    <div class="profile-account-info">
+
+                        <div>
+                            <span>Wallet Status</span>
+                            <strong>Active</strong>
+                        </div>
+
+                        <div>
+                            <span>Account Type</span>
+                            <strong>Personal</strong>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <div class="dashboard-panel profile-form-card">
+
+                    <div class="panel-title-row">
+                        <div>
+                            <span>Personal Details</span>
+                            <h3>Edit Profile</h3>
+                        </div>
+                    </div>
+
+                    <form id="profileForm">
+
+                        <div class="profile-form-grid">
+
+                            <div class="wallet-form-group">
+                                <label for="profileFullName">
+                                    Full Name
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="profileFullName"
+                                    placeholder="Enter your full name"
+                                    required
+                                >
+                            </div>
+
+                            <div class="wallet-form-group">
+                                <label for="profileEmail">
+                                    Email Address
+                                </label>
+
+                                <input
+                                    type="email"
+                                    id="profileEmail"
+                                    readonly
+                                >
+                            </div>
+
+                            <div class="wallet-form-group">
+                                <label for="profilePhone">
+                                    Mobile Number
+                                </label>
+
+                                <input
+                                    type="tel"
+                                    id="profilePhone"
+                                    placeholder="Enter mobile number"
+                                    maxlength="10"
+                                >
+                            </div>
+
+                            <div class="wallet-form-group">
+                                <label for="profileCity">
+                                    City
+                                </label>
+
+                                <input
+                                    type="text"
+                                    id="profileCity"
+                                    placeholder="Enter your city"
+                                >
+                            </div>
+
+                        </div>
+
+                        <div
+                            id="profileMessage"
+                            class="auth-message">
+                        </div>
+
+                        <button
+                            type="submit"
+                            class="auth-submit-btn"
+                            id="profileSaveButton"
+                        >
+                            Save Changes
+                            <i class="fa-solid fa-floppy-disk"></i>
+                        </button>
+
+                    </form>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script type="module">
+
+        import { auth, db } from "./firebase-config.js";
+
+        import {
+            onAuthStateChanged,
+            updateProfile,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        import {
+            doc,
+            getDoc,
+            updateDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+        const profileForm =
+            document.getElementById("profileForm");
+
+        const profileFullName =
+            document.getElementById("profileFullName");
+
+        const profileEmail =
+            document.getElementById("profileEmail");
+
+        const profilePhone =
+            document.getElementById("profilePhone");
+
+        const profileCity =
+            document.getElementById("profileCity");
+
+        const profileMessage =
+            document.getElementById("profileMessage");
+
+        const profileSaveButton =
+            document.getElementById("profileSaveButton");
+
+        const profileDisplayName =
+            document.getElementById("profileDisplayName");
+
+        const profileDisplayEmail =
+            document.getElementById("profileDisplayEmail");
+
+        const profileAvatar =
+            document.getElementById("profileAvatar");
+
+        const profileLogoutBtn =
+            document.getElementById("profileLogoutBtn");
+
+        let currentUser = null;
+
+        function getInitials(name) {
+            const words = name.trim().split(/\s+/);
+
+            return words
+                .slice(0, 2)
+                .map(word => word.charAt(0).toUpperCase())
+                .join("") || "EP";
+        }
+
+        async function loadProfile(user) {
+
+            const userRef =
+                doc(db, "users", user.uid);
+
+            const snapshot =
+                await getDoc(userRef);
+
+            if (!snapshot.exists()) {
+                throw new Error("Profile not found.");
+            }
+
+            const data = snapshot.data();
+
+            const fullName =
+                data.fullName ||
+                user.displayName ||
+                "Equila User";
+
+            profileFullName.value = fullName;
+            profileEmail.value = data.email || user.email || "";
+            profilePhone.value = data.phone || "";
+            profileCity.value = data.city || "";
+
+            profileDisplayName.textContent = fullName;
+
+            profileDisplayEmail.textContent =
+                data.email || user.email || "";
+
+            profileAvatar.textContent =
+                getInitials(fullName);
+        }
+
+        profileForm.addEventListener(
+            "submit",
+            async function (event) {
+
+                event.preventDefault();
+
+                const fullName =
+                    profileFullName.value.trim();
+
+                const phone =
+                    profilePhone.value.trim();
+
+                const city =
+                    profileCity.value.trim();
+
+                profileMessage.className =
+                    "auth-message";
+
+                if (fullName.length < 2) {
+                    profileMessage.classList.add("error");
+
+                    profileMessage.textContent =
+                        "Please enter a valid full name.";
+
+                    return;
+                }
+
+                if (
+                    phone &&
+                    !/^[6-9][0-9]{9}$/.test(phone)
+                ) {
+                    profileMessage.classList.add("error");
+
+                    profileMessage.textContent =
+                        "Please enter a valid 10-digit mobile number.";
+
+                    return;
+                }
+
+                profileSaveButton.disabled = true;
+
+                profileSaveButton.innerHTML =
+                    '<i class="fa-solid fa-spinner fa-spin"></i> Saving';
+
+                try {
+
+                    await updateProfile(currentUser, {
+                        displayName: fullName
+                    });
+
+                    await updateDoc(
+                        doc(db, "users", currentUser.uid),
+                        {
+                            fullName: fullName,
+                            phone: phone,
+                            city: city,
+                            updatedAt: serverTimestamp()
+                        }
+                    );
+
+                    profileDisplayName.textContent =
+                        fullName;
+
+                    profileAvatar.textContent =
+                        getInitials(fullName);
+
+                    profileMessage.className =
+                        "auth-message success";
+
+                    profileMessage.textContent =
+                        "Profile updated successfully.";
+
+                } catch (error) {
+
+                    console.error(error);
+
+                    profileMessage.className =
+                        "auth-message error";
+
+                    profileMessage.textContent =
+                        "Profile could not be updated.";
+
+                } finally {
+
+                    profileSaveButton.disabled = false;
+
+                    profileSaveButton.innerHTML =
+                        'Save Changes <i class="fa-solid fa-floppy-disk"></i>';
+                }
+            }
+        );
+
+        profileLogoutBtn.addEventListener(
+            "click",
+            async function () {
+
+                await signOut(auth);
+
+                window.location.href =
+                    "login.html";
+            }
+        );
+
+        onAuthStateChanged(
+            auth,
+            async function (user) {
+
+                if (!user) {
+                    window.location.href =
+                        "login.html";
+
+                    return;
+                }
+
+                currentUser = user;
+
+                try {
+                    await loadProfile(user);
+
+                } catch (error) {
+                    console.error(error);
+
+                    profileMessage.className =
+                        "auth-message error";
+
+                    profileMessage.textContent =
+                        "Profile data could not be loaded.";
+                }
+            }
+        );
+
+    </script>
+
+  <script src="v20-brand.js"></script>
+</body>
+</html>

@@ -1,0 +1,76 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    function signedIn() { return request.auth != null; }
+    function self(uid) { return signedIn() && request.auth.uid == uid; }
+    function adminUser() {
+      return signedIn()
+        && exists(/databases/$(database)/documents/users/$(request.auth.uid))
+        && (get(/databases/$(database)/documents/users/$(request.auth.uid)).data.isAdmin == true
+          || get(/databases/$(database)/documents/users/$(request.auth.uid)).data.role == 'admin');
+    }
+    function validAmount() {
+      return request.resource.data.amount is number
+        && request.resource.data.amount > 0
+        && request.resource.data.amount <= 200000;
+    }
+
+    match /users/{uid} {
+      allow read: if self(uid) || adminUser();
+      allow create: if self(uid)
+        && !request.resource.data.keys().hasAny(['isAdmin','walletBalance','payId','transactionPinHash']);
+      allow update: if adminUser() || (self(uid)
+        && !request.resource.data.diff(resource.data).affectedKeys().hasAny([
+          'walletBalance','role','isAdmin','accountStatus','payId','transactionPinHash','transactionPinSetAt'
+        ]));
+      allow delete: if adminUser();
+
+      match /transactions/{id} {
+        allow read: if self(uid) || adminUser();
+        allow write: if adminUser();
+      }
+    }
+
+    match /walletTopupRequests/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending' && validAmount();
+      allow read: if adminUser() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if adminUser();
+    }
+
+    match /paymentRequests/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending' && validAmount();
+      allow read: if adminUser() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if adminUser();
+    }
+
+    match /serviceRequests/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid
+        && request.resource.data.status == 'pending' && validAmount()
+        && request.resource.data.type in ['bank','upi','mobile','dth','electricity','gas','water','broadband','fastag','withdraw'];
+      allow read: if adminUser() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow update, delete: if adminUser();
+    }
+
+    match /beneficiaries/{id} {
+      allow create: if signedIn() && request.resource.data.uid == request.auth.uid;
+      allow read, update, delete: if adminUser() || (signedIn() && resource.data.uid == request.auth.uid);
+    }
+
+    match /kycRequests/{uid} {
+      allow create, read: if self(uid) || adminUser();
+      allow update: if adminUser() || (self(uid) && request.resource.data.status == 'pending');
+      allow delete: if adminUser();
+    }
+
+    match /notifications/{id} {
+      allow read: if adminUser() || (signedIn() && resource.data.uid == request.auth.uid);
+      allow write: if adminUser();
+    }
+    match /broadcasts/{id} { allow read: if signedIn(); allow write: if adminUser(); }
+    match /adminAuditLogs/{id} { allow read, write: if adminUser(); }
+    match /_system/{id} { allow read, write: if false; }
+    match /{document=**} { allow read, write: if false; }
+  }
+}

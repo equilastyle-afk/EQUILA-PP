@@ -1,0 +1,1159 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>My QR | Equila Pay</title>
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    >
+
+    <style>
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+        }
+
+        body {
+            font-family: "Poppins", sans-serif;
+            background: #f5f8f7;
+            color: #153c32;
+        }
+
+        .page-layout {
+            min-height: 100vh;
+            display: grid;
+            grid-template-columns: 260px 1fr;
+        }
+
+        .sidebar {
+            min-height: 100vh;
+            padding: 28px 20px;
+            background: #10372c;
+            color: white;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .brand {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: white;
+            text-decoration: none;
+            margin-bottom: 38px;
+        }
+
+        .brand-logo {
+            width: 48px;
+            height: 48px;
+            border-radius: 15px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #e0bd45, #b78b17);
+            color: #10372c;
+            font-size: 22px;
+            font-weight: 700;
+        }
+
+        .brand h2 {
+            font-size: 20px;
+        }
+
+        .brand span {
+            display: block;
+            margin-top: 2px;
+            color: #b7cac4;
+            font-size: 11px;
+        }
+
+        .menu {
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .menu a {
+            padding: 13px 15px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #cddbd7;
+            text-decoration: none;
+            border-radius: 13px;
+            font-size: 14px;
+        }
+
+        .menu a:hover,
+        .menu a.active {
+            background: rgba(255, 255, 255, 0.1);
+            color: white;
+        }
+
+        .menu a.active i {
+            color: #dfba3d;
+        }
+
+        .logout-button {
+            width: 100%;
+            margin-top: auto;
+            padding: 13px;
+            border: 1px solid rgba(255, 255, 255, 0.18);
+            border-radius: 13px;
+            background: transparent;
+            color: white;
+            font-family: inherit;
+            cursor: pointer;
+        }
+
+        .main-content {
+            padding: 32px;
+        }
+
+        .top-header {
+            margin-bottom: 26px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            gap: 20px;
+        }
+
+        .top-header span {
+            color: #a4841b;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .top-header h1 {
+            margin-top: 4px;
+            font-size: 28px;
+        }
+
+        .back-button {
+            padding: 11px 16px;
+            background: white;
+            color: #10372c;
+            border: 1px solid #dce6e2;
+            border-radius: 12px;
+            text-decoration: none;
+            font-size: 13px;
+            font-weight: 600;
+        }
+
+        .qr-layout {
+            display: grid;
+            grid-template-columns: minmax(0, 1fr) 340px;
+            gap: 24px;
+        }
+
+        .qr-card,
+        .information-card {
+            background: white;
+            border-radius: 24px;
+            box-shadow: 0 15px 45px rgba(16, 55, 44, 0.08);
+        }
+
+        .qr-card {
+            padding: 35px;
+            text-align: center;
+        }
+
+        .information-card {
+            padding: 28px;
+        }
+
+        .secure-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 7px;
+            padding: 8px 14px;
+            margin-bottom: 15px;
+            border-radius: 30px;
+            background: rgba(207, 168, 46, 0.13);
+            color: #977512;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .qr-card h2 {
+            font-size: 27px;
+            margin-bottom: 8px;
+        }
+
+        .description {
+            max-width: 520px;
+            margin: 0 auto 24px;
+            color: #74817c;
+            font-size: 13px;
+            line-height: 1.7;
+        }
+
+        .qr-box {
+            width: 300px;
+            min-height: 300px;
+            margin: 0 auto 24px;
+            padding: 20px;
+            border: 2px solid rgba(201, 161, 37, 0.45);
+            border-radius: 28px;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            background: white;
+            box-shadow: 0 18px 42px rgba(16, 55, 44, 0.13);
+        }
+
+        #personalQRCode {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        #personalQRCode img,
+        #personalQRCode canvas {
+            display: block;
+            width: 255px !important;
+            height: 255px !important;
+        }
+
+        .loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 10px;
+            color: #73807b;
+        }
+
+        .loading i {
+            color: #c89f28;
+            font-size: 28px;
+        }
+
+        .user-details {
+            margin-bottom: 22px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 13px;
+        }
+
+        .avatar {
+            width: 52px;
+            height: 52px;
+            border-radius: 16px;
+            display: grid;
+            place-items: center;
+            background: linear-gradient(135deg, #e0bd45, #b78b17);
+            color: #10372c;
+            font-weight: 700;
+        }
+
+        .user-text {
+            text-align: left;
+        }
+
+        .user-text h3 {
+            margin-bottom: 3px;
+            font-size: 17px;
+        }
+
+        .user-text p {
+            color: #7e8985;
+            font-size: 12px;
+        }
+
+        .button-grid {
+            max-width: 560px;
+            margin: 0 auto;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 12px;
+        }
+
+        .action-button {
+            min-height: 49px;
+            padding: 11px;
+            border: 1px solid #dce5e2;
+            border-radius: 13px;
+            background: white;
+            color: #10372c;
+            font-family: inherit;
+            font-weight: 600;
+            cursor: pointer;
+        }
+
+        .action-button.primary {
+            border-color: #10372c;
+            background: #10372c;
+            color: white;
+        }
+
+        .action-button:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+        }
+
+        .action-button i {
+            margin-right: 6px;
+            color: #b68b18;
+        }
+
+        .action-button.primary i {
+            color: #dfba3d;
+        }
+
+        .status-message {
+            min-height: 22px;
+            margin-top: 15px;
+            font-size: 13px;
+        }
+
+        .status-message.success {
+            color: #17804f;
+        }
+
+        .status-message.error {
+            color: #c73737;
+        }
+
+        .information-card h3 {
+            margin: 5px 0 18px;
+            font-size: 20px;
+        }
+
+        .information-card > span {
+            color: #af8818;
+            font-size: 11px;
+            font-weight: 600;
+            letter-spacing: 0.8px;
+            text-transform: uppercase;
+        }
+
+        .detail-row {
+            padding: 15px 0;
+            border-bottom: 1px solid #ebf0ee;
+        }
+
+        .detail-row span {
+            display: block;
+            margin-bottom: 5px;
+            color: #8b9692;
+            font-size: 11px;
+        }
+
+        .detail-row strong {
+            display: block;
+            font-size: 13px;
+            overflow-wrap: anywhere;
+        }
+
+        .security-note {
+            margin-top: 22px;
+            padding: 15px;
+            display: flex;
+            gap: 10px;
+            background: #f3f7f5;
+            border-radius: 14px;
+            color: #65716d;
+            font-size: 11px;
+            line-height: 1.6;
+        }
+
+        .security-note i {
+            color: #b48b18;
+        }
+
+        @media (max-width: 950px) {
+            .page-layout {
+                grid-template-columns: 1fr;
+            }
+
+            .sidebar {
+                min-height: auto;
+            }
+
+            .qr-layout {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 600px) {
+            .main-content {
+                padding: 18px;
+            }
+
+            .top-header {
+                align-items: flex-start;
+                flex-direction: column;
+            }
+
+            .qr-card,
+            .information-card {
+                padding: 22px;
+            }
+
+            .qr-box {
+                width: 250px;
+                min-height: 250px;
+                padding: 15px;
+            }
+
+            #personalQRCode img,
+            #personalQRCode canvas {
+                width: 215px !important;
+                height: 215px !important;
+            }
+
+            .button-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+  <link rel="icon" type="image/png" href="assets/eua-logo.png">
+</head>
+
+<body>
+
+    <div class="page-layout">
+
+        <aside class="sidebar">
+
+            <a href="index.html" class="brand">
+
+                <div class="brand-logo">
+                    E
+                </div>
+
+                <div>
+                    <h2>Equila Pay</h2>
+                    <span>Smart Digital Payments</span>
+                </div>
+
+            </a>
+
+            <nav class="menu">
+
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-house"></i>
+                    Dashboard
+                </a>
+
+                <a href="payments.html">
+                    <i class="fa-solid fa-money-bill-transfer"></i>
+                    Payments
+                </a>
+
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-wallet"></i>
+                    Wallet
+                </a>
+
+                <a href="scan-pay.html">
+                    <i class="fa-solid fa-qrcode"></i>
+                    Scan & Pay
+                </a>
+
+                <a href="my-qr.html" class="active">
+                    <i class="fa-solid fa-hand-holding-dollar"></i>
+                    My QR
+                </a>
+
+                <a href="dashboard.html">
+                    <i class="fa-solid fa-clock-rotate-left"></i>
+                    Transactions
+                </a>
+
+                <a href="profile.html">
+                    <i class="fa-solid fa-user"></i>
+                    Profile
+                </a>
+
+            </nav>
+
+            <button
+                type="button"
+                class="logout-button"
+                id="logoutButton"
+            >
+                <i class="fa-solid fa-right-from-bracket"></i>
+                Logout
+            </button>
+
+        </aside>
+
+        <main class="main-content">
+
+            <header class="top-header">
+
+                <div>
+                    <span>Receive Money</span>
+                    <h1>My Payment QR</h1>
+                </div>
+
+                <a href="dashboard.html" class="back-button">
+                    <i class="fa-solid fa-arrow-left"></i>
+                    Back to Dashboard
+                </a>
+
+            </header>
+
+            <section class="qr-layout">
+
+                <div class="qr-card">
+
+                    <div class="secure-badge">
+                        <i class="fa-solid fa-shield-halved"></i>
+                        Secure Equila Pay QR
+                    </div>
+
+                    <h2>Receive Money Instantly</h2>
+
+                    <p class="description">
+                        Ask another Equila Pay user to scan this QR.
+                        The payment will be credited to your wallet.
+                    </p>
+
+                    <div class="qr-box">
+
+                        <div id="personalQRCode">
+
+                            <div class="loading">
+                                <i class="fa-solid fa-spinner fa-spin"></i>
+                                <span>Generating your QR...</span>
+                            </div>
+
+                        </div>
+
+                    </div>
+
+                    <div class="user-details">
+
+                        <div class="avatar" id="userAvatar">
+                            EP
+                        </div>
+
+                        <div class="user-text">
+
+                            <h3 id="userName">
+                                Equila Pay User
+                            </h3>
+
+                            <p id="userPayId">
+                                Loading Pay ID...
+                            </p>
+
+                        </div>
+
+                    </div>
+
+                    <div class="button-grid">
+
+                        <button
+                            type="button"
+                            class="action-button primary"
+                            id="downloadButton"
+                            disabled
+                        >
+                            <i class="fa-solid fa-download"></i>
+                            Download QR
+                        </button>
+
+                        <button
+                            type="button"
+                            class="action-button"
+                            id="shareButton"
+                            disabled
+                        >
+                            <i class="fa-solid fa-share-nodes"></i>
+                            Share QR
+                        </button>
+
+                        <button
+                            type="button"
+                            class="action-button"
+                            id="copyButton"
+                            disabled
+                        >
+                            <i class="fa-regular fa-copy"></i>
+                            Copy Pay ID
+                        </button>
+
+                    </div>
+
+                    <div
+                        class="status-message"
+                        id="statusMessage"
+                    ></div>
+
+                </div>
+
+                <div class="information-card">
+
+                    <span>Account Information</span>
+
+                    <h3>Your Payment Details</h3>
+
+                    <div class="detail-row">
+                        <span>Account Name</span>
+                        <strong id="detailName">
+                            Loading...
+                        </strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Equila Pay ID</span>
+                        <strong id="detailPayId">
+                            Loading...
+                        </strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Registered Email</span>
+                        <strong id="detailEmail">
+                            Loading...
+                        </strong>
+                    </div>
+
+                    <div class="detail-row">
+                        <span>Account Status</span>
+
+                        <strong>
+                            <i
+                                class="fa-solid fa-circle-check"
+                                style="color:#198754;"
+                            ></i>
+
+                            Active
+                        </strong>
+                    </div>
+
+                    <div class="security-note">
+
+                        <i class="fa-solid fa-circle-info"></i>
+
+                        <div>
+                            QR sirf us person ko share karein jo aapko
+                            payment bhejna chahta hai. Password aur OTP
+                            kisi ke saath share na karein.
+                        </div>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+        </main>
+
+    </div>
+
+    <script
+        src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+    ></script>
+
+    <script type="module">
+
+        import {
+            auth,
+            db
+        } from "./firebase-config.js";
+
+        import {
+            onAuthStateChanged,
+            signOut
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+        import {
+            doc,
+            getDoc,
+            setDoc,
+            serverTimestamp
+        } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+
+        const qrContainer =
+            document.getElementById("personalQRCode");
+
+        const userAvatar =
+            document.getElementById("userAvatar");
+
+        const userName =
+            document.getElementById("userName");
+
+        const userPayId =
+            document.getElementById("userPayId");
+
+        const detailName =
+            document.getElementById("detailName");
+
+        const detailPayId =
+            document.getElementById("detailPayId");
+
+        const detailEmail =
+            document.getElementById("detailEmail");
+
+        const downloadButton =
+            document.getElementById("downloadButton");
+
+        const shareButton =
+            document.getElementById("shareButton");
+
+        const copyButton =
+            document.getElementById("copyButton");
+
+        const logoutButton =
+            document.getElementById("logoutButton");
+
+        const statusMessage =
+            document.getElementById("statusMessage");
+
+
+        let currentQrData = null;
+
+
+        function showMessage(message, type = "") {
+
+            statusMessage.className =
+                "status-message";
+
+            if (type) {
+                statusMessage.classList.add(type);
+            }
+
+            statusMessage.textContent =
+                message;
+        }
+
+
+        function getInitials(name) {
+
+            return name
+                .trim()
+                .split(/\s+/)
+                .slice(0, 2)
+                .map(word =>
+                    word.charAt(0).toUpperCase()
+                )
+                .join("") || "EP";
+        }
+
+
+        function createPayId(user, profileData) {
+
+            if (profileData.payId) {
+                return profileData.payId;
+            }
+
+            let name =
+                profileData.fullName ||
+                user.displayName ||
+                user.email?.split("@")[0] ||
+                "user";
+
+            name = name
+                .toLowerCase()
+                .replace(/[^a-z0-9]/g, "");
+
+            if (!name) {
+                name = "user";
+            }
+
+            const uidPart =
+                user.uid
+                    .slice(0, 5)
+                    .toLowerCase();
+
+            return `${name}${uidPart}@equilapay`;
+        }
+
+
+        function generateQr(qrData) {
+
+            qrContainer.innerHTML = "";
+
+            if (typeof QRCode === "undefined") {
+
+                qrContainer.innerHTML = `
+                    <div class="loading">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>QR library could not load.</span>
+                    </div>
+                `;
+
+                showMessage(
+                    "QR could not be generated.",
+                    "error"
+                );
+
+                return;
+            }
+
+            new QRCode(
+                qrContainer,
+                {
+                    text:
+                        JSON.stringify(qrData),
+
+                    width:
+                        255,
+
+                    height:
+                        255,
+
+                    colorDark:
+                        "#10372c",
+
+                    colorLight:
+                        "#ffffff",
+
+                    correctLevel:
+                        QRCode.CorrectLevel.H
+                }
+            );
+
+            downloadButton.disabled =
+                false;
+
+            shareButton.disabled =
+                false;
+
+            copyButton.disabled =
+                false;
+        }
+
+
+        async function loadQr(user) {
+
+            try {
+
+                const userReference =
+                    doc(
+                        db,
+                        "users",
+                        user.uid
+                    );
+
+                const userSnapshot =
+                    await getDoc(userReference);
+
+                let profileData = {};
+
+                if (userSnapshot.exists()) {
+                    profileData =
+                        userSnapshot.data();
+                }
+
+                const fullName =
+                    profileData.fullName ||
+                    user.displayName ||
+                    user.email?.split("@")[0] ||
+                    "Equila Pay User";
+
+                const email =
+                    profileData.email ||
+                    user.email ||
+                    "";
+
+                const payId =
+                    createPayId(
+                        user,
+                        profileData
+                    );
+
+                await setDoc(
+                    userReference,
+                    {
+                        uid:
+                            user.uid,
+
+                        fullName:
+                            fullName,
+
+                        email:
+                            email,
+
+                        payId:
+                            payId,
+
+                        updatedAt:
+                            serverTimestamp()
+                    },
+                    {
+                        merge:
+                            true
+                    }
+                );
+
+                currentQrData = {
+                    app:
+                        "Equila Pay",
+
+                    type:
+                        "user-payment",
+
+                    uid:
+                        user.uid,
+
+                    name:
+                        fullName,
+
+                    payId:
+                        payId
+                };
+
+                userName.textContent =
+                    fullName;
+
+                userPayId.textContent =
+                    payId;
+
+                userAvatar.textContent =
+                    getInitials(fullName);
+
+                detailName.textContent =
+                    fullName;
+
+                detailPayId.textContent =
+                    payId;
+
+                detailEmail.textContent =
+                    email || "Not available";
+
+                generateQr(
+                    currentQrData
+                );
+
+            } catch (error) {
+
+                console.error(
+                    "My QR error:",
+                    error
+                );
+
+                qrContainer.innerHTML = `
+                    <div class="loading">
+                        <i class="fa-solid fa-triangle-exclamation"></i>
+                        <span>QR could not be generated.</span>
+                    </div>
+                `;
+
+                showMessage(
+                    error.message ||
+                    "QR could not be loaded.",
+                    "error"
+                );
+            }
+        }
+
+
+        downloadButton.addEventListener(
+            "click",
+            function () {
+
+                const canvas =
+                    qrContainer.querySelector(
+                        "canvas"
+                    );
+
+                const image =
+                    qrContainer.querySelector(
+                        "img"
+                    );
+
+                let imageUrl = "";
+
+                if (canvas) {
+
+                    imageUrl =
+                        canvas.toDataURL(
+                            "image/png"
+                        );
+
+                } else if (image) {
+
+                    imageUrl =
+                        image.src;
+                }
+
+                if (!imageUrl) {
+
+                    showMessage(
+                        "QR image is not ready.",
+                        "error"
+                    );
+
+                    return;
+                }
+
+                const link =
+                    document.createElement("a");
+
+                link.href =
+                    imageUrl;
+
+                link.download =
+                    "equila-pay-my-qr.png";
+
+                document.body.appendChild(
+                    link
+                );
+
+                link.click();
+
+                link.remove();
+
+                showMessage(
+                    "QR downloaded successfully.",
+                    "success"
+                );
+            }
+        );
+
+
+        copyButton.addEventListener(
+            "click",
+            async function () {
+
+                if (!currentQrData) {
+                    return;
+                }
+
+                try {
+
+                    await navigator.clipboard.writeText(
+                        currentQrData.payId
+                    );
+
+                    showMessage(
+                        "Pay ID copied successfully.",
+                        "success"
+                    );
+
+                } catch (error) {
+
+                    showMessage(
+                        "Pay ID could not be copied.",
+                        "error"
+                    );
+                }
+            }
+        );
+
+
+        shareButton.addEventListener(
+            "click",
+            async function () {
+
+                if (!currentQrData) {
+                    return;
+                }
+
+                const shareText =
+                    `Pay ${currentQrData.name} on Equila Pay. Pay ID: ${currentQrData.payId}`;
+
+                try {
+
+                    if (navigator.share) {
+
+                        await navigator.share({
+                            title:
+                                "Equila Pay QR",
+
+                            text:
+                                shareText
+                        });
+
+                        showMessage(
+                            "Payment details shared.",
+                            "success"
+                        );
+
+                    } else {
+
+                        await navigator.clipboard.writeText(
+                            shareText
+                        );
+
+                        showMessage(
+                            "Payment details copied.",
+                            "success"
+                        );
+                    }
+
+                } catch (error) {
+
+                    if (
+                        error.name !==
+                        "AbortError"
+                    ) {
+
+                        showMessage(
+                            "Could not share payment details.",
+                            "error"
+                        );
+                    }
+                }
+            }
+        );
+
+
+        logoutButton.addEventListener(
+            "click",
+            async function () {
+
+                try {
+
+                    await signOut(auth);
+
+                    window.location.href =
+                        "login.html";
+
+                } catch (error) {
+
+                    console.error(
+                        error
+                    );
+
+                    alert(
+                        "Logout failed."
+                    );
+                }
+            }
+        );
+
+
+        onAuthStateChanged(
+            auth,
+            function (user) {
+
+                if (!user) {
+
+                    window.location.href =
+                        "login.html";
+
+                    return;
+                }
+
+                loadQr(user);
+            }
+        );
+
+    </script>
+
+  <script src="v20-brand.js"></script>
+</body>
+
+</html>

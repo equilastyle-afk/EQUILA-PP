@@ -1,0 +1,95 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Activate Admin | Equila Pay</title>
+  <link rel="icon" href="eua-logo.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@600;700&family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    *{box-sizing:border-box}body{margin:0;min-height:100vh;font-family:Poppins,sans-serif;background:radial-gradient(circle at top right,rgba(216,181,91,.18),transparent 30%),linear-gradient(145deg,#031d16,#0b3a2c);display:grid;place-items:center;padding:24px;color:#183129}.card{width:min(520px,100%);background:#fff;border-radius:26px;padding:38px;box-shadow:0 30px 90px rgba(0,0,0,.32)}.logo{width:92px;height:92px;object-fit:cover;border-radius:50%;display:block;margin:0 auto 18px}.eyebrow{text-align:center;color:#ad8228;font-size:12px;font-weight:700;letter-spacing:1.6px;text-transform:uppercase}h1{font-family:"Playfair Display",serif;text-align:center;font-size:35px;margin:8px 0 10px;color:#062a20}.sub{text-align:center;color:#6f7d78;font-size:14px;line-height:1.7;margin-bottom:26px}.field{margin-bottom:16px}label{display:block;font-size:13px;font-weight:600;margin-bottom:7px}input{width:100%;height:52px;border:1px solid #dce5e1;border-radius:13px;padding:0 15px;font:inherit;outline:none}input:focus{border-color:#d8b55b;box-shadow:0 0 0 4px rgba(216,181,91,.14)}button{width:100%;height:53px;border:0;border-radius:13px;background:linear-gradient(135deg,#062a20,#176149);color:#fff;font:inherit;font-weight:700;cursor:pointer}button:disabled{opacity:.65;cursor:not-allowed}.message{display:none;padding:13px 14px;border-radius:12px;margin-bottom:17px;font-size:13px;line-height:1.55}.message.error{display:block;background:#fff1f0;color:#b42318;border:1px solid #ffccc7}.message.success{display:block;background:#ecfdf3;color:#067647;border:1px solid #abefc6}.uid{margin:18px 0;padding:12px;border-radius:12px;background:#f5f7f6;font-size:12px;word-break:break-all;color:#53625c}.links{text-align:center;margin-top:20px;font-size:13px}.links a{color:#0d3b2e;font-weight:700;text-decoration:none}.note{margin-top:20px;padding:13px;border-radius:12px;background:#fff9e8;color:#6b571d;font-size:12px;line-height:1.6}
+  </style>
+</head>
+<body>
+  <main class="card">
+    <img class="logo" src="eua-logo.png" alt="EUA logo" />
+    <div class="eyebrow">One-time setup</div>
+    <h1>Activate Admin</h1>
+    <p class="sub">Sign in with the Amit admin account, then this page will add the required Firestore permissions to the exact UID document.</p>
+    <div id="message" class="message"></div>
+    <form id="setupForm">
+      <div class="field"><label for="email">Admin email</label><input id="email" type="email" autocomplete="email" value="amitkoli@gmail.com" required /></div>
+      <div class="field"><label for="password">Password</label><input id="password" type="password" autocomplete="current-password" minlength="6" required /></div>
+      <button id="activateBtn" type="submit">Sign In & Activate Admin</button>
+    </form>
+    <div id="uidBox" class="uid">Expected UID: HbjTi862VyN3czyUhoCI3OW1fvs1</div>
+    <div class="links"><a href="index.html">Back to Admin Login</a></div>
+    <div class="note"><strong>Important:</strong> Publish the included <code>firestore.rules</code> first. This setup only permits the exact UID shown above to activate itself.</div>
+  </main>
+
+  <script type="module">
+    import { auth, db } from "../firebase-config.js";
+    import { signInWithEmailAndPassword, signOut } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+    import { doc, getDoc, setDoc, serverTimestamp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+
+    const EXPECTED_UID = "HbjTi862VyN3czyUhoCI3OW1fvs1";
+    const form = document.getElementById("setupForm");
+    const button = document.getElementById("activateBtn");
+    const message = document.getElementById("message");
+    const uidBox = document.getElementById("uidBox");
+
+    function show(text, type="error") {
+      message.textContent = text;
+      message.className = `message ${type}`;
+    }
+
+    form.addEventListener("submit", async (event) => {
+      event.preventDefault();
+      button.disabled = true;
+      button.textContent = "Activating...";
+
+      try {
+        const credential = await signInWithEmailAndPassword(
+          auth,
+          document.getElementById("email").value.trim(),
+          document.getElementById("password").value
+        );
+
+        const user = credential.user;
+        uidBox.textContent = `Logged-in UID: ${user.uid}`;
+
+        if (user.uid !== EXPECTED_UID) {
+          await signOut(auth);
+          throw new Error(`Wrong account. This setup is locked to UID ${EXPECTED_UID}, but the logged-in UID is ${user.uid}.`);
+        }
+
+        const ref = doc(db, "users", user.uid);
+        const snapshot = await getDoc(ref);
+        const existing = snapshot.exists() ? snapshot.data() : {};
+
+        await setDoc(ref, {
+          ...existing,
+          uid: user.uid,
+          email: user.email || existing.email || "",
+          fullName: existing.fullName || "Amit Admin",
+          walletBalance: Number(existing.walletBalance || 0),
+          isAdmin: true,
+          role: "admin",
+          adminActivatedAt: serverTimestamp(),
+          updatedAt: serverTimestamp()
+        }, { merge: true });
+
+        show("Admin activated successfully. You can now open the Admin Login page.", "success");
+        button.textContent = "Admin Activated";
+        setTimeout(() => location.href = "index.html", 1200);
+      } catch (error) {
+        console.error(error);
+        show(error.message || "Admin activation failed.");
+        button.disabled = false;
+        button.textContent = "Sign In & Activate Admin";
+      }
+    });
+  </script>
+</body>
+</html>

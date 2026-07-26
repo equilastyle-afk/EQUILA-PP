@@ -1,0 +1,1133 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1.0"
+    >
+
+    <title>Scan & Pay | Equila Pay</title>
+
+    <link rel="stylesheet" href="style.css">
+
+    <link
+        href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap"
+        rel="stylesheet"
+    >
+
+    <link
+        rel="stylesheet"
+        href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css"
+    >
+
+    <style>
+        .receiver-qr-section {
+            display: none;
+            margin-bottom: 22px;
+            text-align: center;
+        }
+
+        .receiver-qr-section.active {
+            display: block;
+        }
+
+        .receiver-qr-title {
+            margin-bottom: 12px;
+            font-size: 13px;
+            font-weight: 600;
+            color: #68736d;
+        }
+
+        .receiver-qr-box {
+            width: 210px;
+            min-height: 210px;
+            margin: 0 auto;
+            padding: 14px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background: #ffffff;
+            border: 1px solid rgba(199, 161, 52, 0.35);
+            border-radius: 20px;
+            box-shadow: 0 12px 30px rgba(16, 55, 44, 0.12);
+        }
+
+        #receiverQRCode {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        #receiverQRCode img,
+        #receiverQRCode canvas {
+            display: block;
+            width: 180px !important;
+            height: 180px !important;
+            max-width: 100%;
+            object-fit: contain;
+        }
+
+        .receiver-qr-help {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #7a847f;
+        }
+
+        .scan-receiver-box {
+            margin-bottom: 20px;
+        }
+
+        @media (max-width: 480px) {
+            .receiver-qr-box {
+                width: 185px;
+                min-height: 185px;
+                padding: 12px;
+            }
+
+            #receiverQRCode img,
+            #receiverQRCode canvas {
+                width: 160px !important;
+                height: 160px !important;
+            }
+        }
+    </style>
+  <link rel="icon" type="image/png" href="assets/eua-logo.png">
+</head>
+
+<body class="dashboard-page">
+
+<div class="dashboard-layout">
+
+    <aside class="dashboard-sidebar">
+
+        <a href="index.html" class="dashboard-brand">
+
+            <div class="brand-icon">E</div>
+
+            <div>
+                <h2>Equila Pay</h2>
+                <span>Smart Digital Payments</span>
+            </div>
+
+        </a>
+
+        <nav class="dashboard-menu">
+
+            <a href="dashboard.html">
+                <i class="fa-solid fa-house"></i>
+                Dashboard
+            </a>
+
+            <a href="payments.html">
+                <i class="fa-solid fa-money-bill-transfer"></i>
+                Payments
+            </a>
+
+            <a href="dashboard.html">
+                <i class="fa-solid fa-wallet"></i>
+                Wallet
+            </a>
+
+            <a href="scan-pay.html" class="active">
+                <i class="fa-solid fa-qrcode"></i>
+                Scan & Pay
+            </a>
+
+            <a href="dashboard.html">
+                <i class="fa-solid fa-clock-rotate-left"></i>
+                Transactions
+            </a>
+
+            <a href="my-profile.html">
+                <i class="fa-solid fa-user"></i>
+                Profile
+            </a>
+
+        </nav>
+
+        <button
+            type="button"
+            class="logout-btn"
+            id="scanLogoutBtn"
+        >
+            <i class="fa-solid fa-right-from-bracket"></i>
+            Logout
+        </button>
+
+    </aside>
+
+    <main class="dashboard-main">
+
+        <header class="dashboard-header">
+
+            <div>
+                <span>QR Payment</span>
+                <h1>Scan & Pay</h1>
+            </div>
+
+            <a
+                href="dashboard.html"
+                class="profile-back-btn"
+            >
+                <i class="fa-solid fa-arrow-left"></i>
+                Back to Dashboard
+            </a>
+
+        </header>
+
+        <section class="scan-pay-layout">
+
+            <div class="dashboard-panel scan-camera-card">
+
+                <div class="panel-title-row">
+
+                    <div>
+                        <span>Camera Scanner</span>
+                        <h3>Scan Equila Pay QR</h3>
+                    </div>
+
+                </div>
+
+                <div id="qrReader"></div>
+
+                <button
+                    type="button"
+                    class="auth-submit-btn"
+                    id="startScannerButton"
+                >
+                    Start Camera
+                    <i class="fa-solid fa-camera"></i>
+                </button>
+
+                <button
+                    type="button"
+                    class="scan-secondary-btn"
+                    id="stopScannerButton"
+                    disabled
+                >
+                    Stop Camera
+                    <i class="fa-solid fa-stop"></i>
+                </button>
+
+                <div
+                    id="scannerMessage"
+                    class="auth-message"
+                ></div>
+
+            </div>
+
+            <div class="dashboard-panel scan-payment-card">
+
+                <div class="panel-title-row">
+
+                    <div>
+                        <span>Payment Details</span>
+                        <h3>Confirm Receiver</h3>
+                    </div>
+
+                </div>
+
+                <div
+                    class="scan-empty-state"
+                    id="scanEmptyState"
+                >
+
+                    <div class="scan-empty-icon">
+                        <i class="fa-solid fa-qrcode"></i>
+                    </div>
+
+                    <h3>No QR Scanned</h3>
+
+                    <p>
+                        Start the camera and scan an Equila Pay QR code.
+                    </p>
+
+                </div>
+
+                <form
+                    id="scanPaymentForm"
+                    class="scan-payment-form"
+                >
+
+                    <div
+                        class="receiver-qr-section"
+                        id="receiverQrSection"
+                    >
+
+                        <div class="receiver-qr-title">
+                            Receiver QR Code
+                        </div>
+
+                        <div class="receiver-qr-box">
+                            <div id="receiverQRCode"></div>
+                        </div>
+
+                        <p class="receiver-qr-help">
+                            Confirm the receiver details before payment.
+                        </p>
+
+                    </div>
+
+                    <div class="scan-receiver-box">
+
+                        <div
+                            class="scan-receiver-avatar"
+                            id="receiverAvatar"
+                        >
+                            EP
+                        </div>
+
+                        <div>
+                            <span>Paying to</span>
+
+                            <h3 id="receiverDisplayName">
+                                Equila User
+                            </h3>
+
+                            <p id="receiverPayId">
+                                user@equilapay
+                            </p>
+                        </div>
+
+                    </div>
+
+                    <div class="wallet-form-group">
+
+                        <label for="scanPaymentAmount">
+                            Enter Amount
+                        </label>
+
+                        <div class="wallet-amount-input">
+
+                            <span>₹</span>
+
+                            <input
+                                type="number"
+                                id="scanPaymentAmount"
+                                placeholder="Enter amount"
+                                min="1"
+                                step="1"
+                                required
+                            >
+
+                        </div>
+
+                    </div>
+
+                    <div class="wallet-form-group">
+
+                        <label for="scanPaymentNote">
+                            Payment Note
+                        </label>
+
+                        <input
+                            type="text"
+                            id="scanPaymentNote"
+                            placeholder="Optional payment note"
+                            maxlength="60"
+                        >
+
+                    </div>
+
+                    <div
+                        id="scanPaymentMessage"
+                        class="auth-message"
+                    ></div>
+
+                    <button
+                        type="submit"
+                        class="auth-submit-btn"
+                        id="scanPayButton"
+                    >
+                        Continue Payment
+                        <i class="fa-solid fa-arrow-right"></i>
+                    </button>
+
+                    <button
+                        type="button"
+                        class="scan-secondary-btn"
+                        id="scanAgainButton"
+                    >
+                        Scan Another QR
+                    </button>
+
+                </form>
+
+            </div>
+
+        </section>
+
+    </main>
+
+</div>
+
+<script
+    src="https://unpkg.com/html5-qrcode@2.3.8/html5-qrcode.min.js"
+></script>
+
+<script
+    src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"
+></script>
+
+<script type="module">
+
+    import { auth }
+    from "./firebase-config.js";
+
+    import {
+        getFunctions,
+        httpsCallable
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-functions.js";
+
+    import {
+        onAuthStateChanged,
+        signOut
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
+
+
+    const startScannerButton =
+        document.getElementById("startScannerButton");
+
+    const stopScannerButton =
+        document.getElementById("stopScannerButton");
+
+    const scannerMessage =
+        document.getElementById("scannerMessage");
+
+    const scanEmptyState =
+        document.getElementById("scanEmptyState");
+
+    const scanPaymentForm =
+        document.getElementById("scanPaymentForm");
+
+    const receiverAvatar =
+        document.getElementById("receiverAvatar");
+
+    const receiverDisplayName =
+        document.getElementById("receiverDisplayName");
+
+    const receiverPayId =
+        document.getElementById("receiverPayId");
+
+    const receiverQrSection =
+        document.getElementById("receiverQrSection");
+
+    const receiverQRCode =
+        document.getElementById("receiverQRCode");
+
+    const scanPaymentAmount =
+        document.getElementById("scanPaymentAmount");
+
+    const scanPaymentNote =
+        document.getElementById("scanPaymentNote");
+
+    const scanPaymentMessage =
+        document.getElementById("scanPaymentMessage");
+
+    const scanPayButton =
+        document.getElementById("scanPayButton");
+
+    const scanAgainButton =
+        document.getElementById("scanAgainButton");
+
+    const scanLogoutBtn =
+        document.getElementById("scanLogoutBtn");
+
+
+    const functions =
+        getFunctions();
+
+    const transferMoney =
+        httpsCallable(
+            functions,
+            "transferMoney"
+        );
+
+
+    let currentUser = null;
+
+    let html5QrCode = null;
+
+    let scannerRunning = false;
+
+    let scannedReceiver = null;
+
+
+    function getInitials(name) {
+
+        return name
+            .trim()
+            .split(/\s+/)
+            .slice(0, 2)
+            .map(function (word) {
+                return word
+                    .charAt(0)
+                    .toUpperCase();
+            })
+            .join("") || "EP";
+    }
+
+
+    function showScannerMessage(
+        message,
+        type = ""
+    ) {
+
+        scannerMessage.className =
+            "auth-message";
+
+        if (type) {
+            scannerMessage.classList.add(type);
+        }
+
+        scannerMessage.textContent =
+            message;
+    }
+
+
+    function showPaymentMessage(
+        message,
+        type = ""
+    ) {
+
+        scanPaymentMessage.className =
+            "auth-message";
+
+        if (type) {
+            scanPaymentMessage.classList.add(type);
+        }
+
+        scanPaymentMessage.textContent =
+            message;
+    }
+
+
+    function generateReceiverQRCode(
+        receiverData
+    ) {
+
+        receiverQRCode.innerHTML = "";
+
+        if (
+            typeof QRCode === "undefined"
+        ) {
+
+            showPaymentMessage(
+                "QR library could not load.",
+                "error"
+            );
+
+            return;
+        }
+
+        const qrContent =
+            JSON.stringify({
+                app:
+                    receiverData.app ||
+                    "Equila Pay",
+
+                type:
+                    receiverData.type ||
+                    "user-payment",
+
+                uid:
+                    receiverData.uid,
+
+                name:
+                    receiverData.name ||
+                    "Equila User",
+
+                payId:
+                    receiverData.payId
+            });
+
+        new QRCode(
+            receiverQRCode,
+            {
+                text: qrContent,
+                width: 180,
+                height: 180,
+                colorDark: "#10372c",
+                colorLight: "#ffffff",
+                correctLevel:
+                    QRCode.CorrectLevel.H
+            }
+        );
+
+        receiverQrSection.classList.add(
+            "active"
+        );
+    }
+
+
+    function clearReceiverQRCode() {
+
+        receiverQRCode.innerHTML = "";
+
+        receiverQrSection.classList.remove(
+            "active"
+        );
+    }
+
+
+    function validateQrData(
+        decodedText
+    ) {
+
+        let qrData;
+
+        try {
+
+            qrData =
+                JSON.parse(decodedText);
+
+        } catch (error) {
+
+            throw new Error(
+                "This is not a valid Equila Pay QR."
+            );
+        }
+
+        if (
+            qrData.app !== "Equila Pay" ||
+            qrData.type !== "user-payment" ||
+            !qrData.uid ||
+            !qrData.payId
+        ) {
+
+            throw new Error(
+                "Invalid Equila Pay QR code."
+            );
+        }
+
+        if (
+            currentUser &&
+            qrData.uid === currentUser.uid
+        ) {
+
+            throw new Error(
+                "You cannot pay your own QR code."
+            );
+        }
+
+        return qrData;
+    }
+
+
+    async function handleSuccessfulScan(
+        decodedText
+    ) {
+
+        if (!scannerRunning) {
+            return;
+        }
+
+        try {
+
+            const qrData =
+                validateQrData(
+                    decodedText
+                );
+
+            scannedReceiver =
+                qrData;
+
+            receiverDisplayName.textContent =
+                qrData.name ||
+                "Equila User";
+
+            receiverPayId.textContent =
+                qrData.payId;
+
+            receiverAvatar.textContent =
+                getInitials(
+                    qrData.name ||
+                    "Equila User"
+                );
+
+            generateReceiverQRCode(
+                qrData
+            );
+
+            scanEmptyState.style.display =
+                "none";
+
+            scanPaymentForm.classList.add(
+                "active"
+            );
+
+            showScannerMessage(
+                "QR scanned successfully.",
+                "success"
+            );
+
+            await stopScanner();
+
+            setTimeout(function () {
+
+                scanPaymentAmount.focus();
+
+            }, 300);
+
+        } catch (error) {
+
+            console.error(
+                "QR scan error:",
+                error
+            );
+
+            showScannerMessage(
+                error.message,
+                "error"
+            );
+        }
+    }
+
+
+    async function startScanner() {
+
+        if (scannerRunning) {
+            return;
+        }
+
+        showScannerMessage(
+            "Starting camera..."
+        );
+
+        try {
+
+            if (
+                html5QrCode
+            ) {
+
+                try {
+                    await html5QrCode.clear();
+                } catch (error) {
+                    console.log(error);
+                }
+            }
+
+            html5QrCode =
+                new Html5Qrcode(
+                    "qrReader"
+                );
+
+            const cameras =
+                await Html5Qrcode
+                    .getCameras();
+
+            if (!cameras.length) {
+
+                throw new Error(
+                    "No camera was found."
+                );
+            }
+
+            let cameraId =
+                cameras[0].id;
+
+            const rearCamera =
+                cameras.find(
+                    function (camera) {
+
+                        return /back|rear|environment/i
+                            .test(
+                                camera.label
+                            );
+                    }
+                );
+
+            if (rearCamera) {
+
+                cameraId =
+                    rearCamera.id;
+            }
+
+            await html5QrCode.start(
+
+                cameraId,
+
+                {
+                    fps: 10,
+
+                    qrbox: {
+                        width: 240,
+                        height: 240
+                    }
+                },
+
+                handleSuccessfulScan,
+
+                function () {
+                    // QR detect na hone par kuch nahi karna.
+                }
+            );
+
+            scannerRunning = true;
+
+            startScannerButton.disabled =
+                true;
+
+            stopScannerButton.disabled =
+                false;
+
+            showScannerMessage(
+                "Camera started. Place QR inside the box.",
+                "success"
+            );
+
+        } catch (error) {
+
+            console.error(
+                "Camera error:",
+                error
+            );
+
+            scannerRunning =
+                false;
+
+            startScannerButton.disabled =
+                false;
+
+            stopScannerButton.disabled =
+                true;
+
+            showScannerMessage(
+                "Camera could not start. Please allow camera permission.",
+                "error"
+            );
+        }
+    }
+
+
+    async function stopScanner() {
+
+        if (
+            !html5QrCode ||
+            !scannerRunning
+        ) {
+            return;
+        }
+
+        try {
+
+            await html5QrCode.stop();
+
+            await html5QrCode.clear();
+
+        } catch (error) {
+
+            console.error(
+                "Stop camera error:",
+                error
+            );
+
+        } finally {
+
+            scannerRunning =
+                false;
+
+            startScannerButton.disabled =
+                false;
+
+            stopScannerButton.disabled =
+                true;
+        }
+    }
+
+
+    startScannerButton.addEventListener(
+        "click",
+        startScanner
+    );
+
+
+    stopScannerButton.addEventListener(
+        "click",
+        stopScanner
+    );
+
+
+    scanAgainButton.addEventListener(
+        "click",
+        async function () {
+
+            scannedReceiver =
+                null;
+
+            scanPaymentAmount.value =
+                "";
+
+            scanPaymentNote.value =
+                "";
+
+            receiverDisplayName.textContent =
+                "Equila User";
+
+            receiverPayId.textContent =
+                "user@equilapay";
+
+            receiverAvatar.textContent =
+                "EP";
+
+            clearReceiverQRCode();
+
+            scanPaymentForm.classList.remove(
+                "active"
+            );
+
+            scanEmptyState.style.display =
+                "flex";
+
+            showPaymentMessage("");
+
+            showScannerMessage(
+                "Start the camera to scan another QR."
+            );
+
+            await startScanner();
+        }
+    );
+
+
+    scanPaymentForm.addEventListener(
+        "submit",
+        async function (event) {
+
+            event.preventDefault();
+
+            const amount =
+                Number(
+                    scanPaymentAmount.value
+                );
+
+            const note =
+                scanPaymentNote.value
+                    .trim();
+
+            if (!scannedReceiver) {
+
+                showPaymentMessage(
+                    "Please scan a receiver QR first.",
+                    "error"
+                );
+
+                return;
+            }
+
+            if (
+                !Number.isFinite(amount) ||
+                amount <= 0
+            ) {
+
+                showPaymentMessage(
+                    "Please enter a valid amount.",
+                    "error"
+                );
+
+                scanPaymentAmount.focus();
+
+                return;
+            }
+
+            if (
+                currentUser &&
+                scannedReceiver.uid ===
+                currentUser.uid
+            ) {
+
+                showPaymentMessage(
+                    "You cannot pay your own account.",
+                    "error"
+                );
+
+                return;
+            }
+
+            scanPayButton.disabled =
+                true;
+
+            scanPayButton.innerHTML = `
+                <i class="fa-solid fa-spinner fa-spin"></i>
+                Processing Payment
+            `;
+
+            showPaymentMessage(
+                "Please wait. Payment is being processed."
+            );
+
+            try {
+
+                const result =
+                    await transferMoney({
+
+                        receiverUid:
+                            scannedReceiver.uid,
+
+                        receiverName:
+                            scannedReceiver.name ||
+                            "Equila User",
+
+                        receiverPayId:
+                            scannedReceiver.payId,
+
+                        amount:
+                            amount,
+
+                        note:
+                            note
+                    });
+
+                showPaymentMessage(
+                    result.data.message ||
+                    "Payment completed successfully.",
+                    "success"
+                );
+
+                scanPayButton.innerHTML = `
+                    <i class="fa-solid fa-circle-check"></i>
+                    Payment Successful
+                `;
+
+                scanPaymentAmount.value =
+                    "";
+
+                scanPaymentNote.value =
+                    "";
+
+                sessionStorage.removeItem(
+                    "equilaPendingQrPayment"
+                );
+
+                setTimeout(function () {
+
+                    window.location.href =
+                        "dashboard.html";
+
+                }, 2500);
+
+            } catch (error) {
+
+                console.error(
+                    "Payment error:",
+                    error
+                );
+
+                let errorMessage =
+                    "Payment could not be completed.";
+
+                if (
+                    error.code ===
+                    "functions/failed-precondition"
+                ) {
+
+                    errorMessage =
+                        "Insufficient wallet balance.";
+
+                } else if (
+                    error.code ===
+                    "functions/not-found"
+                ) {
+
+                    errorMessage =
+                        "Receiver account was not found.";
+
+                } else if (
+                    error.code ===
+                    "functions/unauthenticated"
+                ) {
+
+                    errorMessage =
+                        "Session expired. Please login again.";
+
+                } else if (
+                    error.code ===
+                    "functions/invalid-argument"
+                ) {
+
+                    errorMessage =
+                        error.message ||
+                        "Payment details are invalid.";
+
+                } else if (
+                    error.message
+                ) {
+
+                    errorMessage =
+                        error.message;
+                }
+
+                showPaymentMessage(
+                    errorMessage,
+                    "error"
+                );
+
+                scanPayButton.disabled =
+                    false;
+
+                scanPayButton.innerHTML = `
+                    Continue Payment
+                    <i class="fa-solid fa-arrow-right"></i>
+                `;
+            }
+        }
+    );
+
+
+    scanLogoutBtn.addEventListener(
+        "click",
+        async function () {
+
+            await stopScanner();
+
+            await signOut(auth);
+
+            window.location.href =
+                "login.html";
+        }
+    );
+
+
+    onAuthStateChanged(
+        auth,
+        function (user) {
+
+            if (!user) {
+
+                window.location.href =
+                    "login.html";
+
+                return;
+            }
+
+            currentUser =
+                user;
+        }
+    );
+
+
+    window.addEventListener(
+        "beforeunload",
+        function () {
+
+            if (
+                html5QrCode &&
+                scannerRunning
+            ) {
+
+                html5QrCode
+                    .stop()
+                    .catch(function () {
+                        // Ignore closing error.
+                    });
+            }
+        }
+    );
+
+</script>
+
+  <script src="v20-brand.js"></script>
+</body>
+</html>

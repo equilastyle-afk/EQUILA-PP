@@ -1,0 +1,86 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>OTP Verification | Equila Pay</title>
+
+<link rel="stylesheet" href="style.css">
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+<link rel="stylesheet"
+href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.6.0/css/all.min.css">
+
+  <link rel="icon" type="image/png" href="assets/eua-logo.png">
+</head>
+
+<body class="auth-page">
+
+<div class="otp-container">
+
+<div class="otp-card">
+
+<div class="otp-icon">
+<i class="fa-solid fa-shield-halved"></i>
+</div>
+
+<h2>Verify OTP</h2>
+
+<p>
+Enter the 6-digit OTP sent to your mobile number.
+</p>
+
+<input
+type="text"
+id="otp"
+maxlength="6"
+placeholder="Enter OTP">
+
+<button id="verifyBtn">
+Verify OTP
+</button>
+
+<p id="otpMessage"></p>
+
+</div>
+
+</div>
+
+<script>
+
+const verifyBtn=document.getElementById("verifyBtn");
+
+verifyBtn.onclick=function(){
+
+const otp=document.getElementById("otp").value;
+
+const msg=document.getElementById("otpMessage");
+
+if(otp==="123456"){
+
+msg.style.color="green";
+
+msg.innerHTML="OTP Verified Successfully...";
+
+setTimeout(()=>{
+
+window.location.href="dashboard.html";
+
+},1000);
+
+}else{
+
+msg.style.color="red";
+
+msg.innerHTML="Invalid OTP";
+
+}
+
+}
+
+</script>
+
+  <script src="v20-brand.js"></script>
+</body>
+</html>
